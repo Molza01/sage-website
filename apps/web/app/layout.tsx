@@ -7,13 +7,11 @@ import { MotionRuntime } from "@/features/motion-runtime";
 import { indexing, siteUrl } from "@/lib/seo";
 import "@/styles/globals.css";
 
-const manrope = localFont({ src: "../styles/fonts/manrope.woff2", variable: "--font-manrope", display: "swap", weight: "200 800" });
-const cormorant = localFont({
-  src: [
-    { path: "../styles/fonts/cormorant.woff2", weight: "300 700", style: "normal" },
-    { path: "../styles/fonts/cormorant-italic.woff2", weight: "300 700", style: "italic" },
-  ],
-  variable: "--font-cormorant", display: "swap", adjustFontFallback: "Times New Roman",
+const inter = localFont({
+  src: "../styles/fonts/inter.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN">
-      <body className={`${manrope.variable} ${cormorant.variable}`}>
+    <html lang="en-IN" className={inter.variable}>
+      <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Organization", name: "Sage Partners",

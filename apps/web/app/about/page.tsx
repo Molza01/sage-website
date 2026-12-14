@@ -15,7 +15,7 @@ export default function About() {
   return (
     <>
       <PageHero label="About" path="/about" eyebrow="About Sage Partners" photo={photos.board}
-        title={<>We believe leadership is a business decision, <em>not just a hiring decision.</em></>} />
+        title="We believe leadership is a business decision, not just a hiring decision." />
       <section className="section">
         <div className="wrap editorial-split editorial-split--text">
           <div data-reveal><Eyebrow>Who we are</Eyebrow><h2>A Boutique Executive Search Firm. A Strategic Leadership Partner.</h2></div>
@@ -25,7 +25,7 @@ export default function About() {
 
       <section className="section dark-panel about-philosophy" id="heart-and-mind">
         <div className="wrap">
-          <div className="section-header" data-reveal><Eyebrow>Our philosophy</Eyebrow><h2>Where the Heart meets the <em>Mind.</em></h2></div>
+          <div className="section-header" data-reveal><Eyebrow>Our philosophy</Eyebrow><h2>Where the Heart meets the Mind.</h2></div>
           <div className="alignment-layout">
             {alignments.map(({ title, question, description, items }) => (
               <section key={title} className="alignment-panel" data-reveal>

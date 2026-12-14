@@ -64,7 +64,7 @@ export function PageHero({ label, path, eyebrow, title, intro, photo, artwork }:
   );
 }
 
-export function Closing({ title = <>The next chapter of your business begins with the <em>right leadership.</em></> }: { title?: ReactNode }) {
+export function Closing({ title = "The next chapter of your business begins with the right leadership." }: { title?: ReactNode }) {
   return (
     <section className="closing dark-panel">
       <div className="wrap closing-inner">

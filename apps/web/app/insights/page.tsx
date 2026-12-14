@@ -12,7 +12,7 @@ export default function Insights() {
   return (
     <>
       <PageHero label="Insights" path="/insights" eyebrow="Media and thought leadership"
-        title={<>Contributing to conversations<br /> on <em>leadership and talent.</em></>}
+        title="Contributing to conversations on leadership and talent."
         intro="Perspectives on evolving leadership expectations, talent markets, organizational transformation and executive search." />
       <section className="section media-section">
         <div className="wrap">

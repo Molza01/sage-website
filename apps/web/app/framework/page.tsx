@@ -21,12 +21,12 @@ export default function Framework() {
             <circle cx="275" cy="275" r="5" fill="currentColor" />
           </svg>
         }
-        title={<>The right questions.<br />The wider perspective.<br /><em>The deeper assessment.</em></>} />
+        title={<><span>The right questions.</span>{" "}<span>The wider perspective.</span>{" "}<span>The deeper assessment.</span></>} />
 
       <section className="section assessment-section dark-panel" id="sage-assessment">
         <div className="wrap">
           <div className="section-header section-header--split">
-            <div data-reveal><Eyebrow>Executive assessment</Eyebrow><h2>Looking beyond <em>the résumé.</em></h2></div>
+            <div data-reveal><Eyebrow>Executive assessment</Eyebrow><h2>Looking beyond the résumé.</h2></div>
             <p>{assessmentIntro}</p>
           </div>
           <SageAssessment />

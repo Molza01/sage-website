@@ -49,7 +49,7 @@ export function MediaPreview() {
     <section className="section media-section">
       <div className="wrap">
         <div className="section-header section-header--split">
-          <div data-reveal><Eyebrow>Media and thought leadership</Eyebrow><h2>Contributing to conversations<br className="desktop-break" /> on leadership and talent.</h2></div>
+          <div data-reveal><Eyebrow>Media and thought leadership</Eyebrow><h2>Contributing to conversations on leadership and talent.</h2></div>
           <TextLink href="/insights">Explore Insights</TextLink>
         </div>
         <ArticleList compact />

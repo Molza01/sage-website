@@ -17,7 +17,7 @@ export default function Contact() {
         <div className="contact-layout">
           <div className="contact-intro">
             <Eyebrow>Contact Sage Partners</Eyebrow>
-            <h1>Let’s talk about your next <em>leadership mandate.</em></h1>
+            <h1>Let’s talk about your next leadership mandate.</h1>
             <p>Share what your business needs to achieve and where leadership can make a difference.</p>
             <div className="contact-note"><ShieldCheck size={23} strokeWidth={1.5} aria-hidden="true" /><span>Confidential business enquiries</span></div>
           </div>

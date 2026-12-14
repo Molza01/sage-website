@@ -27,7 +27,7 @@ export default function Home() {
         <div className="wrap hero-layout">
           <div className="hero-copy">
             <Eyebrow>Strategic Leadership Search</Eyebrow>
-            <h1><span>Leadership that aligns.</span><em>Performance that endures.</em></h1>
+            <h1><span>Leadership that aligns.</span>{" "}<span>Performance that endures.</span></h1>
             <p>{proposition}</p>
             <div className="hero-actions">
               <Action href="/contact">Discuss a Mandate</Action>
@@ -56,7 +56,7 @@ export default function Home() {
         <div className="wrap philosophy-layout">
           <div data-reveal>
             <Eyebrow>Our philosophy</Eyebrow>
-            <h2>Where the Heart<br /> meets the <em>Mind.</em></h2>
+            <h2>Where the Heart meets the Mind.</h2>
             <div className="prose">{philosophy.map((text) => <p key={text}>{text}</p>)}</div>
             <TextLink href="/about#heart-and-mind">Discover the Heart &amp; Mind philosophy</TextLink>
           </div>
@@ -67,7 +67,7 @@ export default function Home() {
       <section className="section expertise-section">
         <div className="wrap">
           <div className="section-header section-header--split">
-            <div data-reveal><Eyebrow>Our expertise</Eyebrow><h2>Finding leadership<br className="desktop-break" /> for what comes next.</h2></div>
+            <div data-reveal><Eyebrow>Our expertise</Eyebrow><h2>Finding leadership for what comes next.</h2></div>
             <p>{expertiseIntro}</p>
           </div>
           <Expertise />
@@ -78,7 +78,7 @@ export default function Home() {
       <section className="section assessment-section dark-panel">
         <div className="wrap">
           <div className="section-header section-header--split">
-            <div data-reveal><Eyebrow>The SAGE framework</Eyebrow><h2>Looking beyond <em>the résumé.</em></h2></div>
+            <div data-reveal><Eyebrow>The SAGE framework</Eyebrow><h2>Looking beyond the résumé.</h2></div>
             <TextLink href="/framework">Explore the Framework</TextLink>
           </div>
           <SageAssessment compact />
@@ -88,7 +88,7 @@ export default function Home() {
       <section className="section industries-preview">
         <div className="wrap">
           <div className="section-header section-header--split">
-            <div data-reveal><Eyebrow>Industry expertise</Eyebrow><h2>Deep sector understanding.<br className="desktop-break" /> Wider talent perspective.</h2></div>
+            <div data-reveal><Eyebrow>Industry expertise</Eyebrow><h2>Deep sector understanding. Wider talent perspective.</h2></div>
             <TextLink href="/industry">Explore Industries</TextLink>
           </div>
           <div className="industry-mosaic">
