@@ -1,0 +1,15 @@
+{
+  "name": "sage-partners",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "predev": "npm run build -w @sage/shared",
+    "dev": "concurrently -k -n api,web \"npm run dev -w @sage/api\" \"npm run dev -w @sage/web\"",
+    "build": "npm run build -w @sage/shared && npm run build -w @sage/api && npm run build -w @sage/web",
+    "lint": "npm run lint -w @sage/web",
+    "typecheck": "npm run build -w @sage/shared && npm run typecheck -w @sage/api && npm run typecheck -w @sage/web"
+  },
+  "devDependencies": { "concurrently": "10.0.7" }
+}

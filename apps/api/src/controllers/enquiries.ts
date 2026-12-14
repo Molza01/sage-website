@@ -1,0 +1,72 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { RequestHandler } from "express";
+import mongoose from "mongoose";
+import { enquirySchema } from "@sage/shared";
+import type { ApiConfig } from "../config/env.js";
+import { EnquiryRecord } from "../models/enquiry.js";
+import { createNotifier } from "../services/notification.js";
+import { idempotencyKeySchema, looksLikeSpam } from "../validators/enquiry.js";
+
+export function receiveEnquiry(config: ApiConfig): RequestHandler {
+  const notify = createNotifier(config);
+
+  return async (req, res) => {
+    const parsed = enquirySchema.safeParse(req.body);
+    const key = idempotencyKeySchema.safeParse(req.get("Idempotency-Key") ?? randomUUID());
+    if (!parsed.success || !key.success) {
+      const fieldErrors: Record<string, string> = {};
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const field = issue.path[0];
+          if (typeof field === "string") fieldErrors[field] ??= issue.message;
+        }
+      }
+      res.status(422).json({ error: "Check the information you entered and try again.", fieldErrors });
+      return;
+    }
+
+    const { companyWebsite, ...enquiry } = parsed.data;
+    if (companyWebsite?.trim() || looksLikeSpam(enquiry.message)) {
+      res.status(422).json({ error: "We could not accept this enquiry. Review your message and try again." });
+      return;
+    }
+
+    const requestKey = key.data;
+    const requestFingerprint = createHash("sha256").update(JSON.stringify(enquiry)).digest("hex");
+    const expiresAt = new Date(Date.now() + config.ENQUIRY_RETENTION_DAYS * 86_400_000);
+    let record;
+    try {
+      record = await EnquiryRecord.create({
+        ...enquiry, requestKey, requestFingerprint, expiresAt,
+        consentVersion: config.PRIVACY_NOTICE_VERSION,
+        notificationStatus: notify ? "pending" : "unconfigured",
+      });
+    } catch (error) {
+      if (!(error instanceof mongoose.mongo.MongoServerError) || error.code !== 11000) throw error;
+      const existing = await EnquiryRecord.findOne({ requestKey }).select("+requestFingerprint").lean();
+      if (!existing || existing.requestFingerprint !== requestFingerprint) {
+        res.status(409).json({ error: "This submission reference has already been used." });
+        return;
+      }
+      res.status(200).json({ status: "received" });
+      return;
+    }
+
+    // The durable submission succeeds independently of the notification.
+    res.status(201).json({ status: "received" });
+    if (!notify) return;
+
+    let status = "accepted";
+    try {
+      await notify(record.id);
+    } catch {
+      status = "failed";
+      console.error("Enquiry notification attempt failed.");
+    }
+    try {
+      await EnquiryRecord.updateOne({ _id: record._id, notificationStatus: "pending" }, { notificationStatus: status });
+    } catch {
+      console.error("Enquiry notification status could not be updated.");
+    }
+  };
+}
