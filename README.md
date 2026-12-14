@@ -20,6 +20,8 @@ npm run typecheck
 npm run build
 ```
 
+For a web-only production build, run `npm --workspace @sage/web run build`. This compiles the shared workspace before running Next.js, without building the standalone API.
+
 ## Content and delivery
 
 - [Implementation plan and sitemap](docs/IMPLEMENTATION.md)
