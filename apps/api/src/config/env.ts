@@ -16,6 +16,10 @@ const optionalValue = z.preprocess(
   (value) => (typeof value === "string" ? value.trim() : value) || undefined,
   z.string().min(1).optional(),
 );
+const optionalPort = z.preprocess(
+  (value) => (typeof value === "string" ? value.trim() : value) || undefined,
+  z.coerce.number().int().min(1).max(65535).optional(),
+);
 const optionalEmail = z.preprocess(
   (value) => (typeof value === "string" ? value.trim() : value) || undefined,
   emailAddress.optional(),
@@ -35,12 +39,22 @@ const optionalEmailProvider = z.preprocess(
   (value) => (typeof value === "string" ? value.trim().toLowerCase() : value) || undefined,
   z.enum(["resend", "smtp"]).optional(),
 );
+const trustedProxy = z.string().default("").transform((input): number | string[] => {
+  const trimmed = input.trim();
+  if (!trimmed) return [];
+  if (/^\d+$/.test(trimmed)) return Number(trimmed);
+  return trimmed.split(",").map((value) => value.trim()).filter(Boolean);
+}).refine(
+  (value) => typeof value === "number" ? Number.isInteger(value) && value >= 0 && value <= 10 : true,
+  "Use a hop count between 0 and 10 or comma-separated proxy IP/CIDR values.",
+);
 
-const schema = z.object({
+const rawSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_HOST: z.string().default("127.0.0.1"),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  TRUSTED_PROXY_RANGES: z.string().default("").transform((input) => input.split(",").map((value) => value.trim()).filter(Boolean)),
+  API_HOST: optionalValue,
+  API_PORT: optionalPort,
+  PORT: optionalPort,
+  TRUSTED_PROXY_RANGES: trustedProxy,
   CORS_ORIGINS: origins,
   MONGODB_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\//),
   ENQUIRY_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(180),
@@ -89,6 +103,12 @@ const schema = z.object({
     }
   }
 });
+
+const schema = rawSchema.transform((value) => ({
+  ...value,
+  API_HOST: value.API_HOST ?? (value.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
+  API_PORT: value.PORT ?? value.API_PORT ?? 4000,
+}));
 
 export type ApiConfig = z.output<typeof schema>;
 

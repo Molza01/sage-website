@@ -11,7 +11,9 @@ async function start() {
   const config = loadConfig();
   const app = express();
   app.disable("x-powered-by");
-  if (config.TRUSTED_PROXY_RANGES.length) app.set("trust proxy", config.TRUSTED_PROXY_RANGES);
+  if (typeof config.TRUSTED_PROXY_RANGES === "number" || config.TRUSTED_PROXY_RANGES.length) {
+    app.set("trust proxy", config.TRUSTED_PROXY_RANGES);
+  }
   app.use(helmet(), (req, res, next) => {
     res.set("Cache-Control", "no-store");
     const origin = req.get("Origin");

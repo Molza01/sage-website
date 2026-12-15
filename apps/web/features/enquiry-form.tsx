@@ -15,7 +15,11 @@ const fields = [
   { name: "designation", label: "Designation", type: "text", autoComplete: "organization-title", required: false, max: 100 },
 ] as const;
 
-const endpoint = process.env.NEXT_PUBLIC_ENQUIRY_URL || "/api/enquiries";
+const configuredEndpoint = process.env.NEXT_PUBLIC_ENQUIRY_URL?.trim();
+const hasSameOriginProxy =
+  process.env.NEXT_PUBLIC_ENQUIRY_PROXY_ENABLED === "true" || process.env.NODE_ENV === "development";
+const endpoint = configuredEndpoint || (hasSameOriginProxy ? "/api/enquiries" : "");
+const REQUEST_TIMEOUT_MS = 60_000;
 
 export function EnquiryForm() {
   const [received, setReceived] = useState(false);
@@ -40,6 +44,10 @@ export function EnquiryForm() {
 
   async function onSubmit(values: Enquiry) {
     clearErrors("root");
+    if (!endpoint) {
+      setError("root", { message: "Enquiry submission is temporarily unavailable. Please try again later." });
+      return;
+    }
     const body = JSON.stringify(values);
     try {
       if (submission.current?.body !== body) submission.current = { key: crypto.randomUUID(), body };
@@ -47,7 +55,7 @@ export function EnquiryForm() {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": submission.current.key },
         body,
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         credentials: "omit",
       });
       const payload = await response.json().catch(() => null);
@@ -66,7 +74,11 @@ export function EnquiryForm() {
       submission.current = null;
       reset();
       setReceived(true);
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        setError("root", { message: "The server took too long to confirm receipt. Please try submitting again." });
+        return;
+      }
       setError("root", { message: "We could not confirm receipt. Check your connection and try again." });
     }
   }

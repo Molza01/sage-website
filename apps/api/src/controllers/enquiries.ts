@@ -52,29 +52,30 @@ export function receiveEnquiry(config: ApiConfig, customNotify?: Notifier | null
       return;
     }
 
-    // The durable submission succeeds independently of the notification.
-    res.status(201).json({ status: "received" });
-    if (!notify) return;
+    if (notify) {
+      let status: "accepted" | "failed" = "accepted";
+      try {
+        await notify({
+          ...enquiry,
+          id: record.id,
+          requestKey,
+          submittedAt: record.createdAt instanceof Date ? record.createdAt : new Date(),
+        });
+      } catch (error) {
+        status = "failed";
+        const reason = error instanceof Error && (error.message.startsWith("Resend API error") || error.message.startsWith("SMTP relay"))
+          ? error.message
+          : error instanceof Error ? error.name : "UnknownError";
+        console.error(`Enquiry notification attempt failed: ${reason}`);
+      }
+      try {
+        await EnquiryRecord.updateOne({ _id: record._id, notificationStatus: "pending" }, { notificationStatus: status });
+      } catch {
+        console.error("Enquiry notification status could not be updated.");
+      }
+    }
 
-    let status: "accepted" | "failed" = "accepted";
-    try {
-      await notify({
-        ...enquiry,
-        id: record.id,
-        requestKey,
-        submittedAt: record.createdAt instanceof Date ? record.createdAt : new Date(),
-      });
-    } catch (error) {
-      status = "failed";
-      const reason = error instanceof Error && (error.message.startsWith("Resend API error") || error.message.startsWith("SMTP relay"))
-        ? error.message
-        : error instanceof Error ? error.name : "UnknownError";
-      console.error(`Enquiry notification attempt failed: ${reason}`);
-    }
-    try {
-      await EnquiryRecord.updateOne({ _id: record._id, notificationStatus: "pending" }, { notificationStatus: status });
-    } catch {
-      console.error("Enquiry notification status could not be updated.");
-    }
+    // Confirm receipt after durable database persistence; notification failures are tracked on the record.
+    res.status(201).json({ status: "received" });
   };
 }
