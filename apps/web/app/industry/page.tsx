@@ -12,7 +12,7 @@ export default function Industry() {
   return (
     <>
       <PageHero label="Industry" path="/industry" eyebrow="Industry expertise" intro={industryIntro}
-        title="Deep sector understanding. Wider talent perspective." />
+        title={<><span className="headline-line">Deep sector understanding.</span>{" "}<span className="headline-line">Wider talent perspective.</span></>} />
       <div className="wrap industry-index" aria-label="Jump to a sector">
         {industries.map(({ id, name }) => <a key={id} href={`#${id}`}>{name}</a>)}
       </div>

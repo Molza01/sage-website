@@ -93,7 +93,7 @@ export function Footer() {
           <h2>Expertise</h2>
           <ul>{services.map(({ id, name }) => <li key={id}><Link href={`/about#${id}`}>{name}</Link></li>)}</ul>
         </div>
-        <div>
+        <div className="footer-enquiries">
           <h2>Enquiries</h2>
           <p>Confidential conversations about your next leadership mandate.</p>
           <TextLink href="/contact">Get in touch</TextLink>

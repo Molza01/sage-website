@@ -25,9 +25,9 @@ export default function Framework() {
 
       <section className="section assessment-section dark-panel" id="sage-assessment">
         <div className="wrap">
-          <div className="section-header section-header--split">
+          <div className="section-header section-header--intro">
             <div data-reveal><Eyebrow>Executive assessment</Eyebrow><h2>Looking beyond the résumé.</h2></div>
-            <p>{assessmentIntro}</p>
+            <p className="section-intro">{assessmentIntro}</p>
           </div>
           <SageAssessment />
           <p className="framework-note">{assessmentClosing}</p>

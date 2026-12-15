@@ -9,7 +9,7 @@ export const navigation = [
   { label: "Contact Us", href: "/contact" },
 ] as const;
 
-export const proposition = "We discover leaders who align with your business ambitions, resonate with your organizational culture and translate strategy into sustainable performance.";
+export const proposition = "We discover leaders who align with your business ambitions, resonate with your organizational culture and translate strategy into sustainable\u00A0performance.";
 
 export const challenges = [
   "Organizations do not seek leaders merely to fill positions. They seek individuals who can solve complex challenges, unlock opportunities and shape the future of their businesses.",

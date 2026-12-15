@@ -16,9 +16,9 @@ export default function About() {
     <>
       <PageHero label="About" path="/about" eyebrow="About Sage Partners" photo={photos.board}
         title="We believe leadership is a business decision, not just a hiring decision." />
-      <section className="section">
+      <section className="section about-overview">
         <div className="wrap editorial-split editorial-split--text">
-          <div data-reveal><Eyebrow>Who we are</Eyebrow><h2>A Boutique Executive Search Firm. A Strategic Leadership Partner.</h2></div>
+          <div data-reveal><Eyebrow>Who we are</Eyebrow><h2><span className="headline-line">A Boutique Executive Search Firm.</span>{" "}<span className="headline-line">A Strategic Leadership Partner.</span></h2></div>
           <div className="prose" data-reveal>{aboutCopy.map((text) => <p key={text}>{text}</p>)}</div>
         </div>
       </section>
@@ -34,7 +34,11 @@ export default function About() {
               </section>
             ))}
           </div>
-          <p className="philosophy-close">{philosophyClosing}</p>
+          <p className="philosophy-close">
+            {philosophyClosing.split(/(?<=\.)\s+/).map((sentence) => (
+              <span key={sentence} className="statement-line">{sentence}</span>
+            ))}
+          </p>
         </div>
       </section>
 

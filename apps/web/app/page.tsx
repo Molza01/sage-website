@@ -88,7 +88,7 @@ export default function Home() {
       <section className="section industries-preview">
         <div className="wrap">
           <div className="section-header section-header--split">
-            <div data-reveal><Eyebrow>Industry expertise</Eyebrow><h2>Deep sector understanding. Wider talent perspective.</h2></div>
+            <div data-reveal><Eyebrow>Industry expertise</Eyebrow><h2><span className="headline-line">Deep sector understanding.</span>{" "}<span className="headline-line">Wider talent perspective.</span></h2></div>
             <TextLink href="/industry">Explore Industries</TextLink>
           </div>
           <div className="industry-mosaic">

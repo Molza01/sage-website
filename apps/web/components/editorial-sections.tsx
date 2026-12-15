@@ -31,7 +31,7 @@ export function ArticleList({ compact = false }: { compact?: boolean }) {
           <div className="article-content">
             <h3>
               <a href={article.href} target="_blank" rel="noopener noreferrer">
-                {article.title}<span className="sr-only"> (opens in a new tab)</span>
+                <span className="article-title">{article.title}</span><span className="sr-only"> (opens in a new tab)</span>
                 <ArrowUpRight size={22} aria-hidden="true" />
               </a>
             </h3>
