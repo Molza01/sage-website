@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-Open [the website](http://localhost:3000/) and [API health](http://127.0.0.1:4000/api/health). The default development proxy connects the Next.js contact form to Express. Local development can save enquiries without SMTP. Start each workspace separately with `npm run dev -w @sage/web` or `npm run dev -w @sage/api` when needed.
+Open [the website](http://localhost:3000/) and [API health](http://127.0.0.1:4000/api/health). The default development proxy connects the Next.js contact form to Express. Local development can save enquiries without an email provider configured, or send via Resend HTTPS API (`EMAIL_PROVIDER=resend` + `RESEND_API_KEY`) or optional local SMTP (`EMAIL_PROVIDER=smtp`). Start each workspace separately with `npm run dev -w @sage/web` or `npm run dev -w @sage/api` when needed.
 
 ```text
 npm run lint

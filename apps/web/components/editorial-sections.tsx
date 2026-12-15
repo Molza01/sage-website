@@ -20,13 +20,33 @@ export function Capabilities() {
   );
 }
 
-export function ArticleList({ compact = false }: { compact?: boolean }) {
+type ArticleItem = {
+  publication: string;
+  kind?: string;
+  title: string;
+  byline?: string;
+  date?: string;
+  dateLabel?: string;
+  summary?: string;
+  href: string;
+};
+
+export function ArticleList({
+  compact = false,
+  items = articles,
+  simplified = false,
+}: {
+  compact?: boolean;
+  items?: readonly ArticleItem[];
+  simplified?: boolean;
+}) {
   return (
     <div className={`article-list${compact ? " article-list--compact" : ""}`}>
-      {articles.map((article) => (
+      {items.map((article) => (
         <article key={article.href} className="article-card">
           <div className="article-label">
-            <span>{article.publication}</span><span className="article-kind">{article.kind}</span>
+            <span>{article.publication}</span>
+            {!simplified && article.kind && <span className="article-kind">{article.kind}</span>}
           </div>
           <div className="article-content">
             <h3>
@@ -35,8 +55,10 @@ export function ArticleList({ compact = false }: { compact?: boolean }) {
                 <ArrowUpRight size={22} aria-hidden="true" />
               </a>
             </h3>
-            {!compact && <p>{article.summary}</p>}
-            {"date" in article && <p className="article-byline">{article.byline} <span aria-hidden="true">·</span> <time dateTime={article.date}>{article.dateLabel}</time></p>}
+            {!simplified && !compact && article.summary && <p>{article.summary}</p>}
+            {!simplified && article.date && (
+              <p className="article-byline">{article.byline} <span aria-hidden="true">·</span> <time dateTime={article.date}>{article.dateLabel}</time></p>
+            )}
           </div>
         </article>
       ))}

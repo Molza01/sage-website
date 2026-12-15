@@ -21,7 +21,7 @@ export default function Contact() {
             <p>Share what your business needs to achieve and where leadership can make a difference.</p>
             <div className="contact-note"><ShieldCheck size={23} strokeWidth={1.5} aria-hidden="true" /><span>Confidential business enquiries</span></div>
           </div>
-          <section className="contact-panel" aria-labelledby="form-title">
+          <section id="enquiry-form" className="contact-panel" aria-labelledby="form-title" tabIndex={-1}>
             <h2 id="form-title">Start a conversation.</h2>
             <EnquiryForm />
           </section>

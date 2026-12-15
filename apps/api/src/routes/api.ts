@@ -3,8 +3,9 @@ import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import type { ApiConfig } from "../config/env.js";
 import { receiveEnquiry } from "../controllers/enquiries.js";
+import type { Notifier } from "../services/notification.js";
 
-export function apiRoutes(config: ApiConfig) {
+export function apiRoutes(config: ApiConfig, customNotify?: Notifier | null) {
   const router = express.Router();
   const limitEnquiries = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -25,7 +26,7 @@ export function apiRoutes(config: ApiConfig) {
       return;
     }
     next();
-  }, express.json({ limit: "20kb", inflate: false }), receiveEnquiry(config));
+  }, express.json({ limit: "20kb", inflate: false }), receiveEnquiry(config, customNotify));
 
   return router;
 }

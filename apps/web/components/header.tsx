@@ -13,6 +13,7 @@ export function Header() {
         label: "Sage Partners",
       }}
       action={{ href: "/contact", label: "Discuss a Mandate" }}
+      contactAction={{ href: "#enquiry-form", label: "Submit an Enquiry" }}
     />
   );
 }

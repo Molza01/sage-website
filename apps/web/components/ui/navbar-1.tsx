@@ -1,11 +1,11 @@
 "use client";
 
 import { animate } from "framer-motion/dom/mini";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import styles from "./navbar-1.module.css";
 
 type NavLink = { href: string; label: string };
@@ -14,19 +14,31 @@ type NavbarProps = {
   links: readonly NavLink[];
   logo: { src: string; darkBgSrc?: string; width: number; height: number; label: string };
   action: NavLink;
+  contactAction?: NavLink;
 };
 
 const desktopQuery = "(min-width: 1024px)";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 const darkSectionSelector = ".home-hero, .page-hero--photo, .dark-panel, .site-footer";
 
+function normalizePathname(pathname: string | null): string {
+  if (!pathname || pathname === "/") return "/";
+  return pathname.replace(/\/+$/, "") || "/";
+}
+
 function unlockPageScroll() {
   document.documentElement.classList.remove("menu-is-open");
   document.documentElement.style.removeProperty("--navbar-scrollbar-width");
 }
 
-export function Navbar1({ links, logo, action }: NavbarProps) {
+export function Navbar1({ links, logo, action, contactAction }: NavbarProps) {
   const pathname = usePathname();
+  const normalizedPathname = normalizePathname(pathname);
+  const isContactPage = normalizedPathname === "/contact";
+  const currentAction = isContactPage
+    ? (contactAction ?? { href: "#enquiry-form", label: "Submit an Enquiry" })
+    : action;
+  const ActionIcon = isContactPage ? ArrowDown : ArrowUpRight;
   const menuId = useId();
   const menuRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -35,10 +47,11 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const desktopRef = useRef<HTMLElement>(null);
   const animationRef = useRef<ReturnType<typeof animate> | null>(null);
+  const skipCloseFocusRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">(() => (pathname === "/" ? "dark" : "light"));
-  const activeIndex = links.findIndex(({ href }) => href === pathname);
+  const [theme, setTheme] = useState<"light" | "dark">(() => (normalizedPathname === "/" ? "dark" : "light"));
+  const activeIndex = links.findIndex(({ href }) => normalizePathname(href) === normalizedPathname);
 
   const closeMenu = useCallback((immediately = false) => {
     const menu = menuRef.current;
@@ -46,6 +59,7 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
     if (immediately || window.matchMedia(reducedMotionQuery).matches) {
       animationRef.current?.stop();
       animationRef.current = null;
+      unlockPageScroll();
       menu.close();
       return;
     }
@@ -62,12 +76,10 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    let previousScrolled: boolean | undefined;
     const updateScroll = () => {
-      const scrolled = window.scrollY > 32;
-      if (scrolled === previousScrolled) return;
-      previousScrolled = scrolled;
-      setIsScrolled(scrolled);
+      if (menuRef.current?.open || document.documentElement.classList.contains("menu-is-open")) return;
+      const scrolled = window.scrollY > 28;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
     const desktop = window.matchMedia(desktopQuery);
     const closeOnDesktop = () => { if (desktop.matches) closeMenu(true); };
@@ -86,6 +98,8 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
 
   useEffect(() => {
     closeMenu();
+    const raf = requestAnimationFrame(() => setIsScrolled(window.scrollY > 28));
+    return () => cancelAnimationFrame(raf);
   }, [pathname, closeMenu]);
 
   useEffect(() => {
@@ -162,11 +176,13 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
   function openMenu() {
     const menu = menuRef.current;
     if (!menu || menu.open) return;
+    skipCloseFocusRef.current = false;
     const root = document.documentElement;
-    const scrollbarWidth = window.innerWidth - root.clientWidth;
+    const beforeWidth = root.clientWidth;
     menu.showModal();
-    root.style.setProperty("--navbar-scrollbar-width", `${scrollbarWidth}px`);
     root.classList.add("menu-is-open");
+    const scrollbarWidth = Math.max(0, root.clientWidth - beforeWidth);
+    root.style.setProperty("--navbar-scrollbar-width", `${scrollbarWidth}px`);
     setIsOpen(true);
     closeRef.current?.focus({ preventScroll: true });
 
@@ -180,7 +196,7 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
   }
 
   function handleClose() {
-    animationRef.current?.stop();
+    animationRef.current?.cancel();
     animationRef.current = null;
     const menu = menuRef.current;
     menu?.removeAttribute("data-closing");
@@ -188,6 +204,12 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
     menu?.style.removeProperty("transform");
     unlockPageScroll();
     setIsOpen(false);
+    setIsScrolled(window.scrollY > 28);
+
+    if (skipCloseFocusRef.current) {
+      skipCloseFocusRef.current = false;
+      return;
+    }
 
     const trigger = triggerRef.current;
     const focusTarget = trigger?.getClientRects().length
@@ -208,6 +230,25 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
   }
 
   const linkStyle = (index: number) => ({ "--link-index": index }) as CSSProperties;
+
+  function handleContactActionClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!isContactPage) return;
+    event.preventDefault();
+    if (menuRef.current?.open) {
+      skipCloseFocusRef.current = true;
+      closeMenu(true);
+    }
+    const hashIndex = currentAction.href.indexOf("#");
+    const targetId = hashIndex >= 0 ? currentAction.href.slice(hashIndex + 1) : "enquiry-form";
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.replaceState(null, "", `#${targetId}`);
+    }
+    const behavior = window.matchMedia(reducedMotionQuery).matches ? "auto" : "smooth";
+    target.scrollIntoView({ behavior, block: "start" });
+    target.focus({ preventScroll: true });
+  }
 
   return (
     <header className={styles.header}>
@@ -232,9 +273,20 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
             </Link>
           ))}
         </nav>
-        <Link href={action.href} className={`${styles.action} ${styles.desktopAction}`}>
-          {action.label}<ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        {isContactPage ? (
+          <a
+            href={currentAction.href}
+            className={`${styles.action} ${styles.desktopAction}`}
+            data-direction="down"
+            onClick={handleContactActionClick}
+          >
+            {currentAction.label}<ActionIcon size={17} aria-hidden="true" />
+          </a>
+        ) : (
+          <Link href={currentAction.href} className={`${styles.action} ${styles.desktopAction}`}>
+            {currentAction.label}<ActionIcon size={17} aria-hidden="true" />
+          </Link>
+        )}
         <button
           ref={triggerRef}
           className={`${styles.iconButton} ${styles.menuTrigger}`}
@@ -291,9 +343,20 @@ export function Navbar1({ links, logo, action }: NavbarProps) {
             </Link>
           ))}
         </nav>
-        <Link href={action.href} className={`${styles.action} ${styles.mobileAction}`} onNavigate={() => closeMenu()}>
-          {action.label}<ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        {isContactPage ? (
+          <a
+            href={currentAction.href}
+            className={`${styles.action} ${styles.mobileAction}`}
+            data-direction="down"
+            onClick={handleContactActionClick}
+          >
+            {currentAction.label}<ActionIcon size={17} aria-hidden="true" />
+          </a>
+        ) : (
+          <Link href={currentAction.href} className={`${styles.action} ${styles.mobileAction}`} onNavigate={() => closeMenu()}>
+            {currentAction.label}<ActionIcon size={17} aria-hidden="true" />
+          </Link>
+        )}
       </dialog>
     </header>
   );

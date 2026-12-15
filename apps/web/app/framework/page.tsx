@@ -1,5 +1,5 @@
 import { Closing, Eyebrow, PageHero } from "@/components/site-ui";
-import { assessmentClosing, assessmentIntro, indicativeTimeline, methodology, methodologyIntro, strategy } from "@/content/site";
+import { assessmentClosing, assessmentIntro, indicativeTimeline, methodologyIntro } from "@/content/site";
 import { SageAssessment } from "@/features/sage-assessment";
 import { pageMetadata } from "@/lib/seo";
 
@@ -31,33 +31,6 @@ export default function Framework() {
           </div>
           <SageAssessment />
           <p className="framework-note">{assessmentClosing}</p>
-        </div>
-      </section>
-
-      <section className="section strategy-section">
-        <div className="wrap">
-          <div className="section-header" data-reveal><Eyebrow>Search strategy</Eyebrow><h2>Three ways to find the right leader.</h2></div>
-          <div className="strategy-layout">
-            <svg viewBox="0 0 360 280" aria-hidden="true" className="strategy-diagram">
-              <path d="M180 25 43 247h274zM180 75l-82 138h164zM180 25v132M43 247l137-90 137 90" />
-              <circle cx="180" cy="25" r="14" /><circle cx="43" cy="247" r="14" /><circle cx="317" cy="247" r="14" />
-              <circle cx="180" cy="157" r="21" />
-              <text x="180" y="162" textAnchor="middle">3C</text>
-            </svg>
-            <div className="strategy-list">
-              {strategy.map(([name, text]) => <details key={name} open><summary>{name}</summary><p>{text}</p></details>)}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section methodology-section">
-        <div className="wrap">
-          <div className="section-header" data-reveal><Eyebrow>Our methodology</Eyebrow><h2>From research to integration.</h2></div>
-          <ol className="methodology-track">
-            {methodology.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
-          </ol>
-          <div className="methodology-progress" aria-hidden="true" />
         </div>
       </section>
 

@@ -172,3 +172,31 @@ export const articles = [
     href: "https://hr.economictimes.indiatimes.com/news/is-psb-workforce-stagnant-despite-hiring-1-48-lakh-people-in-5-years/123269554",
   },
 ] as const;
+
+export const externalPublications = [
+  {
+    publication: "People Matters",
+    title: "Striking the right balance in leadership behaviour",
+    href: "https://www.peoplematters.in/article/leadership/striking-the-right-balance-in-leadership-behaviour-39610",
+  },
+  {
+    publication: articles[1].publication,
+    title: articles[1].title,
+    href: articles[1].href,
+  },
+  {
+    publication: "People Matters",
+    title: "Overcoming leadership biases",
+    href: "https://www.peoplematters.in/article/leadership/overcoming-leadership-biases-39348",
+  },
+  {
+    publication: articles[2].publication,
+    title: articles[2].title,
+    href: articles[2].href,
+  },
+  {
+    publication: "People Matters",
+    title: "Leading the way: A roadmap for effective succession planning",
+    href: "https://www.peoplematters.in/article/leadership-solutions/leading-the-way-a-roadmap-for-effective-succession-planning-39192",
+  },
+] as const;

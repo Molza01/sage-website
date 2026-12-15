@@ -81,9 +81,8 @@ export function Footer() {
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Link href="/" aria-label="Sage Partners, home">
-            <Image src="/images/logo-gold.webp" alt="" width={108} height={108} unoptimized />
+            <Image src="/images/logo-gold.webp" alt="" width={344} height={297} unoptimized />
           </Link>
-          <p>Wisdom Behind People.</p>
         </div>
         <div>
           <h2>Explore</h2>

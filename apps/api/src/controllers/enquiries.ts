@@ -4,11 +4,11 @@ import mongoose from "mongoose";
 import { enquirySchema } from "@sage/shared";
 import type { ApiConfig } from "../config/env.js";
 import { EnquiryRecord } from "../models/enquiry.js";
-import { createNotifier } from "../services/notification.js";
+import { createNotifier, type Notifier } from "../services/notification.js";
 import { idempotencyKeySchema, looksLikeSpam } from "../validators/enquiry.js";
 
-export function receiveEnquiry(config: ApiConfig): RequestHandler {
-  const notify = createNotifier(config);
+export function receiveEnquiry(config: ApiConfig, customNotify?: Notifier | null): RequestHandler {
+  const notify = customNotify === undefined ? createNotifier(config) : customNotify;
 
   return async (req, res) => {
     const parsed = enquirySchema.safeParse(req.body);
@@ -56,12 +56,20 @@ export function receiveEnquiry(config: ApiConfig): RequestHandler {
     res.status(201).json({ status: "received" });
     if (!notify) return;
 
-    let status = "accepted";
+    let status: "accepted" | "failed" = "accepted";
     try {
-      await notify(record.id);
-    } catch {
+      await notify({
+        ...enquiry,
+        id: record.id,
+        requestKey,
+        submittedAt: record.createdAt instanceof Date ? record.createdAt : new Date(),
+      });
+    } catch (error) {
       status = "failed";
-      console.error("Enquiry notification attempt failed.");
+      const reason = error instanceof Error && (error.message.startsWith("Resend API error") || error.message.startsWith("SMTP relay"))
+        ? error.message
+        : error instanceof Error ? error.name : "UnknownError";
+      console.error(`Enquiry notification attempt failed: ${reason}`);
     }
     try {
       await EnquiryRecord.updateOne({ _id: record._id, notificationStatus: "pending" }, { notificationStatus: status });

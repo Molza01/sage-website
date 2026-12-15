@@ -54,12 +54,6 @@ export function MotionRuntime() {
             scrollTrigger: { trigger: image.parentElement, start: "top bottom", end: "bottom top", scrub: true },
           });
         });
-        const timeline = document.querySelector(".methodology-track");
-        if (timeline) {
-          gsap.fromTo(".methodology-progress", { scaleX: 0 }, {
-            scaleX: 1, ease: "none", scrollTrigger: { trigger: timeline, start: "top 85%", end: "bottom 48%", scrub: true },
-          });
-        }
         return () => { current = false; closeSmooth?.(); };
       });
 

@@ -1,5 +1,6 @@
 import { ArticleList } from "@/components/editorial-sections";
 import { Closing, Eyebrow, PageHero } from "@/components/site-ui";
+import { externalPublications } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
@@ -17,7 +18,7 @@ export default function Insights() {
       <section className="section media-section">
         <div className="wrap">
           <div className="section-header"><Eyebrow>External publications</Eyebrow><h2>Selected reading.</h2></div>
-          <ArticleList />
+          <ArticleList items={externalPublications} simplified />
         </div>
       </section>
       <Closing />
